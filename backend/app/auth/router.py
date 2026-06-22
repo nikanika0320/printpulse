@@ -355,6 +355,7 @@ async def create_user(data: UserCreate, db: AsyncSession = Depends(get_db), admi
 
 @router.patch("/users/{user_id}", response_model=UserResponse)
 async def update_user(user_id: uuid.UUID, data: UserUpdate, db: AsyncSession = Depends(get_db), admin: User = Depends(require_admin)):
+    from .dependencies import role_level
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalar_one_or_none()
     if not user:
@@ -362,6 +363,14 @@ async def update_user(user_id: uuid.UUID, data: UserUpdate, db: AsyncSession = D
     if data.full_name is not None:
         user.full_name = data.full_name
     if data.role is not None:
+        # Only super_admin can assign super_admin role
+        if data.role == "super_admin" and admin.role != "super_admin":
+            raise HTTPException(403, "Only a super_admin can assign the super_admin role.")
+        # Cannot assign a role equal to or higher than your own (except super_admin assigning super_admin)
+        if role_level(data.role) >= role_level(admin.role) and admin.role != "super_admin":
+            raise HTTPException(403, f"You cannot assign the '{data.role}' role. Your role: '{admin.role}'")
+        if data.role not in ROLE_HIERARCHY:
+            raise HTTPException(400, f"Invalid role.")
         user.role = data.role
     if data.is_active is not None:
         user.is_active = data.is_active
