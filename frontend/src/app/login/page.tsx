@@ -29,7 +29,9 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const res = await login(email, password)
-      if ((res as any)?.requires_2fa) {
+      if ((res as any)?.must_setup_2fa) {
+        router.push(`/setup-2fa?token=${(res as any).setup_2fa_token}`)
+      } else if ((res as any)?.requires_2fa) {
         setTwoFaToken((res as any).two_fa_token)
       } else {
         router.push('/dashboard')

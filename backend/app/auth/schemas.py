@@ -9,7 +9,9 @@ class TokenResponse(BaseModel):
     role: str
     user_id: str
     requires_2fa: bool = False
+    must_setup_2fa: bool = False
     two_fa_token: Optional[str] = None
+    setup_2fa_token: Optional[str] = None
 
 
 class UserCreate(BaseModel):
@@ -42,7 +44,7 @@ class ForgotPasswordRequest(BaseModel):
 
 
 class ResetPasswordRequest(BaseModel):
-    token: str
+    token: Optional[str] = None
     password: str
 
 

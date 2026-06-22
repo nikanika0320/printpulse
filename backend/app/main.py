@@ -100,7 +100,7 @@ async def _seed_admin():
                 email=s.first_admin_email,
                 full_name="System Admin",
                 hashed_pwd=hash_password(s.first_admin_password),
-                role="admin"
+                role="super_admin"
             )
             db.add(admin)
             await db.commit()

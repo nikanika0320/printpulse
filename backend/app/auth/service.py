@@ -78,7 +78,7 @@ def verify_reset_token(token: str) -> Optional[str]:
 
 
 def create_2fa_token(user_id: str) -> str:
-    """Short-lived token issued after password check, before 2FA verification."""
+    """Short-lived token for entering an existing TOTP code after password check."""
     settings = get_settings()
     expire = datetime.now(timezone.utc) + timedelta(minutes=5)
     return jwt.encode(
@@ -92,6 +92,27 @@ def verify_2fa_token(token: str) -> Optional[str]:
     try:
         payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
         if payload.get("type") != "2fa_pending":
+            return None
+        return payload.get("sub")
+    except JWTError:
+        return None
+
+
+def create_setup_2fa_token(user_id: str) -> str:
+    """Short-lived token forcing the user to complete 2FA setup before access."""
+    settings = get_settings()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+    return jwt.encode(
+        {"sub": user_id, "type": "setup_2fa", "exp": expire},
+        settings.secret_key, algorithm="HS256"
+    )
+
+
+def verify_setup_2fa_token(token: str) -> Optional[str]:
+    settings = get_settings()
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+        if payload.get("type") != "setup_2fa":
             return None
         return payload.get("sub")
     except JWTError:

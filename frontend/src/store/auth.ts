@@ -6,7 +6,7 @@ interface AuthState {
   user: any
   token: string | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<any>
   logout: () => void
   init: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -19,11 +19,19 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   login: async (email, password) => {
     const res = await apiLogin(email, password)
-    const { access_token, role, user_id } = res.data
+    const data = res.data
+
+    // 2FA required — return data for the login page to handle the next step
+    if (data.requires_2fa) {
+      return data
+    }
+
+    const { access_token } = data
     setToken(access_token)
     const me = await getMe()
     setUser(me.data)
     set({ token: access_token, user: me.data })
+    return data
   },
 
   logout: () => {

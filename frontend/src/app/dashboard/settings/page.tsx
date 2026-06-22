@@ -3,12 +3,13 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   getChannels, upsertChannel, getUsers, createUser, updateUser, deleteUser,
   getPrinters, testChannel, getAuditLogs, downloadPdfReport, getLicenseStatus,
+  adminReset2FA, adminUnlockUser, adminResetPassword,
 } from '@/lib/api'
 import { NotificationChannel, User, AuditLogEntry } from '@/types'
 import Input from '@/components/ui/Input'
 import Select from '@/components/ui/Select'
 import Modal from '@/components/ui/Modal'
-import { Save, Plus, Trash2, Mail, Send, Hash, Webhook, FlaskConical, Printer, Users, CheckCircle2, Pencil, ClipboardList, FileText, Download, Key, Zap } from 'lucide-react'
+import { Save, Plus, Trash2, Mail, Send, Hash, Webhook, FlaskConical, Printer, Users, CheckCircle2, Pencil, ClipboardList, FileText, Download, Key, Zap, ShieldOff, LockOpen, KeyRound, ShieldCheck } from 'lucide-react'
 import { useAuthStore } from '@/store/auth'
 import { useToast } from '@/contexts/ToastContext'
 
@@ -240,8 +241,7 @@ export default function SettingsPage() {
               onClick={() => setUserModal(true)}
               className="flex items-center gap-1.5 text-xs bg-[#1D9E75] hover:bg-[#0F6E56] text-white rounded-lg px-3 py-1.5 transition-colors"
             >
-              <Plus size={12} />
-              Add User
+              <Plus size={12} /> Add User
             </button>
           </div>
           <div className="bg-pw-card border border-slate-700/50 rounded-xl overflow-hidden">
@@ -252,11 +252,12 @@ export default function SettingsPage() {
                   <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Name</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Role</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">Status</th>
+                  <th className="text-left px-4 py-3 text-xs font-medium text-slate-500 uppercase">2FA</th>
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
               <tbody>
-                {users.map((u, i) => (
+                {users.map((u: any, i: number) => (
                   <tr key={u.id} className={`border-b border-slate-700/30 ${i % 2 !== 0 ? 'bg-slate-900/20' : ''}`}>
                     <td className="px-4 py-3 text-pw-text text-xs font-mono">{u.email}</td>
                     <td className="px-4 py-3 text-slate-400 text-xs">{u.full_name || '—'}</td>
@@ -267,29 +268,23 @@ export default function SettingsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <span className={`text-xs ${u.is_active ? 'text-emerald-400' : 'text-red-400'}`}>
-                        {u.is_active ? 'Active' : 'Inactive'}
+                        {u.is_active ? 'Active' : 'Disabled'}
                       </span>
+                    </td>
+                    <td className="px-4 py-3">
+                      {u.totp_enabled
+                        ? <span className="flex items-center gap-1 text-xs text-[#1D9E75]"><ShieldCheck size={11} /> On</span>
+                        : <span className="text-xs text-slate-600">Off</span>}
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center gap-2 justify-end">
-                        <button
-                          onClick={() => openEditUser(u)}
-                          className="text-slate-500 hover:text-pw-text transition-colors"
-                          title="Edit user"
-                        >
+                        <button onClick={() => openEditUser(u)} className="text-slate-500 hover:text-pw-text transition-colors" title="Edit user">
                           <Pencil size={13} />
                         </button>
                         {u.id !== user?.id && (
                           <button
-                            onClick={async () => {
-                              if (confirm('Delete user?')) {
-                                await deleteUser(u.id)
-                                showToast('User deleted', 'warning')
-                                load()
-                              }
-                            }}
-                            className="text-slate-500 hover:text-red-400 transition-colors"
-                            title="Delete user"
+                            onClick={async () => { if (confirm('Delete user?')) { await deleteUser(u.id); showToast('User deleted', 'warning'); load() } }}
+                            className="text-slate-500 hover:text-red-400 transition-colors" title="Delete user"
                           >
                             <Trash2 size={13} />
                           </button>
@@ -420,58 +415,85 @@ export default function SettingsPage() {
         </section>
       )}
 
-      {/* Edit User Modal */}
+      {/* Edit User Modal — full admin controls */}
       <Modal open={editModal} onClose={() => setEditModal(false)} title={`Edit — ${editingUser?.email}`}>
-        <div className="space-y-4">
-          <Input
-            label="Full name"
-            value={editForm.full_name}
-            onChange={e => setEditForm(f => ({ ...f, full_name: e.target.value }))}
-            placeholder="Jane Smith"
-          />
-          <Select
-            label="Role"
-            value={editForm.role}
-            onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}
-            options={[{ value: 'operator', label: 'Operator' }, { value: 'admin', label: 'Admin' }]}
-          />
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">Status</label>
-            <div className="flex items-center gap-3">
-              {(['active', 'inactive'] as const).map(s => (
-                <button
-                  key={s}
-                  onClick={() => setEditForm(f => ({ ...f, is_active: s === 'active' }))}
-                  className={`flex-1 py-2 rounded-lg text-xs border transition-colors ${
-                    (s === 'active') === editForm.is_active
-                      ? 'border-[#1D9E75] bg-[#1D9E75]/10 text-[#1D9E75]'
-                      : 'border-slate-700 text-slate-400 hover:text-pw-text'
-                  }`}
-                >
-                  {s.charAt(0).toUpperCase() + s.slice(1)}
-                </button>
-              ))}
+        <div className="space-y-5">
+          {/* Basic info */}
+          <div className="space-y-3">
+            <Input label="Full name" value={editForm.full_name} onChange={e => setEditForm(f => ({ ...f, full_name: e.target.value }))} placeholder="Jane Smith" />
+            <Select label="Role" value={editForm.role} onChange={e => setEditForm(f => ({ ...f, role: e.target.value }))}
+              options={[
+                { value: 'viewer',     label: 'Viewer' },
+                { value: 'operator',   label: 'Operator' },
+                { value: 'technician', label: 'Technician' },
+                { value: 'admin',      label: 'Admin' },
+                ...(user?.role === 'super_admin' ? [{ value: 'super_admin', label: 'Super Admin' }] : []),
+              ]} />
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">Account status</label>
+              <div className="flex gap-3">
+                {(['active', 'inactive'] as const).map(s => (
+                  <button key={s} onClick={() => setEditForm(f => ({ ...f, is_active: s === 'active' }))}
+                    className={`flex-1 py-2 rounded-lg text-xs border transition-colors ${(s === 'active') === editForm.is_active ? 'border-[#1D9E75] bg-[#1D9E75]/10 text-[#1D9E75]' : 'border-slate-700 text-slate-400 hover:text-pw-text'}`}>
+                    {s === 'active' ? 'Active' : 'Disabled'}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <Input
-            label="New password (leave blank to keep current)"
-            type="password"
-            value={editForm.password}
-            onChange={e => setEditForm(f => ({ ...f, password: e.target.value }))}
-            placeholder="••••••••"
-          />
+
+          {/* Password reset */}
+          <div className="border-t border-slate-700/40 pt-4">
+            <p className="text-xs font-medium text-slate-400 mb-2 flex items-center gap-1.5"><KeyRound size={11} /> Reset Password</p>
+            <Input label="New password" type="password" value={editForm.password}
+              onChange={e => setEditForm(f => ({ ...f, password: e.target.value }))} placeholder="Leave blank to keep current" />
+            <p className="text-xs text-slate-600 mt-1">Min 8 chars, uppercase, lowercase, number, special character.</p>
+          </div>
+
+          {/* Security actions */}
+          <div className="border-t border-slate-700/40 pt-4 space-y-2">
+            <p className="text-xs font-medium text-slate-400 mb-3">Security Actions</p>
+            <div className="flex gap-2 flex-wrap">
+              {(editingUser as any)?.totp_enabled && (
+                <button
+                  onClick={async () => {
+                    if (!confirm(`Reset 2FA for ${editingUser?.email}? They will need to set it up again.`)) return
+                    try {
+                      await adminReset2FA(editingUser!.id)
+                      showToast('2FA has been reset', 'success')
+                      setEditModal(false)
+                      load()
+                    } catch { showToast('Failed to reset 2FA', 'error') }
+                  }}
+                  className="flex items-center gap-1.5 text-xs border border-yellow-700/50 text-yellow-400 hover:bg-yellow-900/20 px-3 py-2 rounded-lg transition-colors"
+                >
+                  <ShieldOff size={12} /> Reset 2FA
+                </button>
+              )}
+              <button
+                onClick={async () => {
+                  if (!confirm(`Unlock account for ${editingUser?.email}?`)) return
+                  try {
+                    await adminUnlockUser(editingUser!.id)
+                    showToast('Account unlocked', 'success')
+                    load()
+                  } catch { showToast('Failed to unlock account', 'error') }
+                }}
+                className="flex items-center gap-1.5 text-xs border border-slate-700 text-slate-400 hover:text-pw-text hover:border-slate-500 px-3 py-2 rounded-lg transition-colors"
+              >
+                <LockOpen size={12} /> Unlock Account
+              </button>
+            </div>
+            <p className="text-xs text-slate-600">Unlock clears failed login attempts and removes any temporary lockout.</p>
+          </div>
+
           {editError && <p className="text-red-400 text-sm">{editError}</p>}
-          <div className="flex gap-3 pt-2">
-            <button
-              onClick={() => setEditModal(false)}
-              className="flex-1 border border-slate-700 text-slate-400 hover:text-pw-text rounded-lg py-2 text-sm transition-colors"
-            >
+
+          <div className="flex gap-3 pt-1">
+            <button onClick={() => setEditModal(false)} className="flex-1 border border-slate-700 text-slate-400 hover:text-pw-text rounded-lg py-2 text-sm transition-colors">
               Cancel
             </button>
-            <button
-              onClick={handleEditUser}
-              className="flex-1 bg-[#1D9E75] hover:bg-[#0F6E56] text-white rounded-lg py-2 text-sm transition-colors"
-            >
+            <button onClick={handleEditUser} className="flex-1 bg-[#1D9E75] hover:bg-[#0F6E56] text-white rounded-lg py-2 text-sm transition-colors">
               Save changes
             </button>
           </div>
@@ -483,7 +505,13 @@ export default function SettingsPage() {
           <Input label="Email" type="email" value={newUser.email} onChange={e => setNewUser(u => ({ ...u, email: e.target.value }))} />
           <Input label="Full name" value={newUser.full_name} onChange={e => setNewUser(u => ({ ...u, full_name: e.target.value }))} />
           <Input label="Password" type="password" value={newUser.password} onChange={e => setNewUser(u => ({ ...u, password: e.target.value }))} />
-          <Select label="Role" value={newUser.role} onChange={e => setNewUser(u => ({ ...u, role: e.target.value }))} options={[{ value: 'operator', label: 'Operator' }, { value: 'admin', label: 'Admin' }]} />
+          <Select label="Role" value={newUser.role} onChange={e => setNewUser(u => ({ ...u, role: e.target.value }))} options={[
+            { value: 'viewer', label: 'Viewer — read-only dashboard' },
+            { value: 'operator', label: 'Operator — view & resolve alerts' },
+            { value: 'technician', label: 'Technician — manage printers' },
+            { value: 'admin', label: 'Admin — manage users & settings' },
+            ...(user?.role === 'super_admin' ? [{ value: 'super_admin', label: 'Super Admin — full control' }] : []),
+          ]} />
           {userError && <p className="text-red-400 text-sm">{userError}</p>}
           <div className="flex gap-3 pt-2">
             <button onClick={() => setUserModal(false)} className="flex-1 border border-slate-700 text-slate-400 rounded-lg py-2 text-sm hover:text-pw-text transition-colors">Cancel</button>

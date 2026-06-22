@@ -42,6 +42,9 @@ export const getUsers = () => api.get('/auth/users')
 export const createUser = (d: any) => api.post('/auth/users', d)
 export const updateUser = (id: string, d: any) => api.patch(`/auth/users/${id}`, d)
 export const deleteUser = (id: string) => api.delete(`/auth/users/${id}`)
+export const adminReset2FA = (id: string) => api.post(`/auth/users/${id}/reset-2fa`)
+export const adminUnlockUser = (id: string) => api.post(`/auth/users/${id}/unlock`)
+export const adminResetPassword = (id: string, password: string) => api.post(`/auth/users/${id}/reset-password`, { password })
 
 // ── Printers ──────────────────────────────────────────────────────────────────
 export const getPrinters = () => api.get('/printers/')
@@ -103,6 +106,16 @@ export const enable2FA = (code: string) => api.post('/auth/2fa/enable', { code }
 export const disable2FA = (code: string) => api.post('/auth/2fa/disable', { code })
 export const verify2FALogin = (two_fa_token: string, code: string) =>
   api.post('/auth/2fa/verify-login', { two_fa_token, code })
+
+// ── Forced 2FA setup (during login flow, no access token yet) ─────────────────
+export const getForced2FASetup = (setup_token: string) =>
+  api.get(`/auth/2fa/forced-setup?setup_token=${setup_token}`)
+export const confirmForced2FA = (setup_token: string, code: string) =>
+  api.post(`/auth/2fa/forced-setup?setup_token=${setup_token}`, { code })
+
+// ── Roles ─────────────────────────────────────────────────────────────────────
+export const getRoles = () => api.get('/auth/roles')
+export const setUserRole = (id: string, role: string) => api.patch(`/auth/users/${id}/role`, { role })
 
 // ── License ───────────────────────────────────────────────────────────────────
 export const getLicenseStatus = () => api.get('/license/status')
