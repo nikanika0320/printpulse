@@ -97,6 +97,13 @@ export const forgotPassword = (email: string) =>
 export const resetPassword = (token: string, password: string) =>
   api.post('/auth/reset-password', { token, password })
 
+// ── 2FA ───────────────────────────────────────────────────────────────────────
+export const get2FASetup = () => api.get('/auth/2fa/setup')
+export const enable2FA = (code: string) => api.post('/auth/2fa/enable', { code })
+export const disable2FA = (code: string) => api.post('/auth/2fa/disable', { code })
+export const verify2FALogin = (two_fa_token: string, code: string) =>
+  api.post('/auth/2fa/verify-login', { two_fa_token, code })
+
 // ── License ───────────────────────────────────────────────────────────────────
 export const getLicenseStatus = () => api.get('/license/status')
 
