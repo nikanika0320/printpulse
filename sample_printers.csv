@@ -1,0 +1,6 @@
+name,ip_address,brand,model,location,department,snmp_community
+HP-Reception,192.168.1.100,hp,LaserJet Pro M404n,Reception,HR,public
+HP-Floor2-A,192.168.1.101,hp,LaserJet Pro M428,Floor 2,IT,public
+Canon-Finance,192.168.1.102,canon,imageRUNNER 2625,Finance,Finance,public
+Epson-Warehouse,192.168.1.103,epson,WorkForce Pro WF-C5790,Warehouse,Logistics,public
+HP-Exec,192.168.1.104,hp,Color LaserJet M452,Floor 5,Executive,public

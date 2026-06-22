@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(docker build -t printwatch-backend ./backend 2>&1)",
+      "PowerShell(docker stop printwatch-backend-1 printwatch-worker-1 printwatch-beat-1 printwatch-frontend-1-new)",
+      "PowerShell(docker rm   printwatch-backend-1 printwatch-worker-1 printwatch-beat-1 printwatch-frontend-1-new)",
+      "PowerShell(docker run -d --name printwatch-backend-1      --network printwatch_default -p 8000:8000 --env-file .env --restart unless-stopped printwatch-backend uvicorn app.main:app --host 0.0.0.0 --port 8000)",
+      "PowerShell(docker run -d --name printwatch-worker-1       --network printwatch_default --env-file .env --restart unless-stopped printwatch-backend celery -A workers.celery_app worker --loglevel=info)",
+      "PowerShell(docker run -d --name printwatch-beat-1         --network printwatch_default --env-file .env --restart unless-stopped printwatch-backend celery -A workers.celery_app beat   --loglevel=info)",
+      "PowerShell(docker run -d --name printwatch-frontend-1-new --network printwatch_default -p 3000:3000 --env-file .env --restart unless-stopped printwatch-frontend)",
+      "PowerShell(npx playwright --version 2>&1)",
+      "PowerShell(node --version 2>&1)",
+      "PowerShell(npx playwright install chromium 2>&1)",
+      "PowerShell(docker stop printwatch-backend-1)",
+      "PowerShell(docker rm printwatch-backend-1)",
+      "PowerShell(docker run -d --name printwatch-backend-1 --network printwatch_default -p 8000:8000 -e DATABASE_URL=\"postgresql+asyncpg://printwatch:printwatch@printwatch-db-1:5432/printwatch\" -e REDIS_URL=\"redis://printwatch-redis-1:6379/0\" -e SECRET_KEY=\"supersecretkey123\" -e CELERY_BROKER_URL=\"redis://printwatch-redis-1:6379/0\" -e CELERY_RESULT_BACKEND=\"redis://printwatch-redis-1:6379/0\" printwatch-backend)",
+      "PowerShell(docker stop printwatch-frontend-1-new)",
+      "PowerShell(docker rm printwatch-frontend-1-new)",
+      "PowerShell(docker run -d --name printwatch-frontend-1-new --network printwatch_default -p 3000:3000 -e NEXT_PUBLIC_API_URL=http://printwatch-backend-1:8000 printwatch-frontend)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:8000/health\" -Method GET -ErrorAction SilentlyContinue)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:8000/health\" -Method GET -TimeoutSec 5)",
+      "PowerShell(docker run -d --name printwatch-frontend-1-new --network printwatch_default -p 3000:3000 -e NEXT_PUBLIC_API_URL=http://printwatch-backend-1:8000 -e BACKEND_URL=http://printwatch-backend-1:8000 printwatch-frontend)",
+      "PowerShell(docker run -d --name printwatch-frontend-1-new --network printwatch_default -p 3000:3000 printwatch-frontend)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:3000/api/health\" -Method GET -TimeoutSec 8)",
+      "PowerShell(docker run --rm printwatch-frontend grep -r \"printwatch-backend-1\" /app/.next/static/ 2>&1)",
+      "PowerShell(head -5)",
+      "PowerShell(docker run --rm printwatch-frontend sh -c \"grep -rl 'printwatch-backend-1' /app/.next/ 2>/dev/null | wc -l; grep -rl 'printwatch-backend-1' /app/.next/ 2>/dev/null | cat\")",
+      "PowerShell(docker run --rm printwatch-frontend sh -c \"cat /app/src/lib/api.ts | head -5\")",
+      "PowerShell(docker run --rm printwatch-frontend sh -c \"grep -rl 'printwatch-backend' /app/.next/static/ 2>/dev/null; echo 'client bundle check done'\")",
+      "PowerShell(docker run --rm printwatch-frontend sh -c \"cat /app/node_modules/next/package.json | grep '\\\\\"version\\\\\"' | head -1\")",
+      "PowerShell(docker run --rm printwatch-frontend sh -c \"grep version /app/node_modules/next/package.json | head -1\")",
+      "PowerShell(Start-Sleep -Seconds 5; $token = \\(Invoke-RestMethod -Uri \"http://localhost:8000/auth/login\" -Method POST -Body \"username=admin@printpulse.local&password=admin123\" -ContentType \"application/x-www-form-urlencoded\"\\).access_token; $headers = @{ Authorization = \"Bearer $token\" }; $resp = Invoke-WebRequest -Uri \"http://localhost:8000/monitoring/report/pdf\" -Headers $headers -OutFile \"$env:TEMP\\\\test_report.pdf\" -PassThru; \"Status: $\\($resp.StatusCode\\)  Content-Type: $\\($resp.Headers['Content-Type']\\)  Size: $\\(\\(Get-Item $env:TEMP\\\\test_report.pdf\\).Length\\) bytes\")",
+      "PowerShell(docker exec printwatch-postgres-1 psql -U printwatch -d printwatch -c \"SELECT email FROM users LIMIT 3;\" 2>&1)",
+      "PowerShell($token = \\(Invoke-RestMethod -Uri \"http://localhost:8000/auth/login\" -Method POST -Body \"username=admin@company.local&password=admin123\" -ContentType \"application/x-www-form-urlencoded\"\\).access_token; $headers = @{ Authorization = \"Bearer $token\" }; $resp = Invoke-WebRequest -Uri \"http://localhost:8000/monitoring/report/pdf\" -Headers $headers -OutFile \"$env:TEMP\\\\test_report.pdf\" -PassThru; \"Status: $\\($resp.StatusCode\\)  Content-Type: $\\($resp.Headers['Content-Type']\\)  Size: $\\(\\(Get-Item $env:TEMP\\\\test_report.pdf\\).Length\\) bytes\")"
+    ]
+  }
+}

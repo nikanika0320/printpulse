@@ -1,0 +1,53 @@
+# Environment & secrets
+.env
+.env.local
+.env.production
+*.pem
+*.key
+license_private.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# Node / Next.js
+node_modules/
+frontend/.next/
+frontend/out/
+frontend/.next/standalone/
+
+# Alembic (keep versions, ignore local state)
+backend/alembic/versions/__pycache__/
+
+# Docker volumes / data
+pgdata/
+redisdata/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Test artifacts
+.coverage
+htmlcov/

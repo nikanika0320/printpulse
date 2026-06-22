@@ -1,0 +1,28 @@
+name,ip_address,brand,model,location,department,snmp_community
+PRNT-KAN-01,10.10.20.220,canon,MF410 Series,კანცელარია,კანცელარია,public
+PRNT-MARK-02,10.10.20.221,hp,LaserJet MFP M426dw,მარკეტინგი,მარკეტინგი,public
+PRNT-MARK-03,10.10.20.222,hp,Color LaserJet M855,მარკეტინგი,მარკეტინგი,public
+PRNT-MARK-04,10.10.20.223,hp,LaserJet M1536dnf MFP,მარკეტინგი,მარკეტინგი,public
+PRNT-LEGAL-05,10.10.20.224,hp,LaserJet Pro MFP 4103fdn,ბექა რეზი,ბექა რეზი,public
+PRNT-LOGI-06,10.10.20.225,hp,LaserJet M1536dnf MFP,გოგა ფრაგა,გოგა ფრაგა,public
+PRNT-LOGI-07,10.10.20.226,hp,LaserJet Pro MFP M127fn,გოგა ფრაგა,გოგა ფრაგა,public
+PRNT-ERP-08,10.10.20.227,hp,LaserJet M1536dnf MFP,ERP,ERP,public
+PRNT-RET-09,10.10.20.228,hp,LaserJet M1536dnf MFP,ჭიჭინაძე,ჭიჭინაძე,public
+PRNT-HR-10,10.10.20.229,hp,LaserJet 400 MFP M425dn,HR,HR,public
+PRNT-BDA-11,10.10.20.230,hp,LaserJet Pro MFP M225dn,"გია,გვანცა","გია,გვანცა",public
+PRNT-PRC-12,10.10.20.231,hp,,დიტო,დიტო,public
+PRNT-RAB-13,10.10.20.232,hp,LaserJet Pro MFP M127fw,წიწუაშვილი,წიწუაშვილი,public
+PRNT-CAO-14,10.10.20.233,hp,LaserJet M1536dnf MFP,შეყინალძე,შეყინალძე,public
+PRNT-BDP-15,10.10.20.234,hp,LaserJet M1536dnf MFP,პაატაშვილი,პაატაშვილი,public
+PRNT-ACC-16,10.10.20.235,hp,LaserJet Pro MFP M127fn,ბუღალტერია,ბუღალტერია,public
+PRNT-ACC-17,10.10.20.236,canon,MF230 Series,ბუღალტერია,ბუღალტერია,public
+PRNT-ACC-18,10.10.20.248,hp,LaserJet M1212nf MFP,ბუღალტერია,ბუღალტერია,public
+PRNT-ACC-19,10.10.20.247,hp,LaserJet M1536dnf MFP,ბუღალტერია,ბუღალტერია,public
+PRNT-ACC-20,10.10.20.239,hp,LaserJet M1536dnf MFP,ბუღალტერია,ბუღალტერია,public
+PRNT-CRAIG-21,10.10.20.240,hp,LaserJet M1536dnf MFP,ქრეიგი,ქრეიგი,public
+PRNT-OPS-22,10.10.20.241,hp,LaserJet M1536dnf MFP,საბა ჯიშიაშვილი,საბა ჯიშიაშვილი,public
+PRNT-RECEP-23,10.10.20.242,hp,LaserJet Pro MFP M225dn,რესეფშენი,რესეფშენი,public
+PRNT-LEGAL-24,10.10.20.243,hp,LaserJet MFP M426dw,იურიდიული,იურიდიული,public
+PRNT-COR-25,10.10.20.244,hp,LaserJet 400 color M451nw,დერეფანი,დერეფანი,public
+PRNT-COR-26,10.10.20.249,hp,LaserJet 400 color M451nw,დერეფანი,დერეფანი,public
+PRNT-OPD-27,10.0.35.76,hp,LaserJet Pro MFP M127fn,ჯინჭარაძეები,ჯინჭარაძეები,public

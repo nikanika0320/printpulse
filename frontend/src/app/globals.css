@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { box-sizing: border-box; }
+
+/* ── Theme variables ─────────────────────────────────────── */
+:root {
+  --pw-base:    #0f1117;
+  --pw-card:    #1a1d27;
+  --pw-hover:   #1e2130;
+  --pw-text:    #ffffff;
+  --pw-input:   #0f1117;
+
+  /* toner bar track & stripe (dark) */
+  --pw-track:   #374151;
+  --pw-stripe1: #374151;
+  --pw-stripe2: #4b5563;
+
+  /* chart grid */
+  --pw-grid:    #374151;
+  --pw-tick:    #6b7280;
+}
+
+html.light {
+  --pw-base:    #f1f5f9;
+  --pw-card:    #ffffff;
+  --pw-hover:   #f8fafc;
+  --pw-text:    #0f172a;
+  --pw-input:   #f8fafc;
+
+  /* toner bar track & stripe (light) */
+  --pw-track:   #e2e8f0;
+  --pw-stripe1: #e2e8f0;
+  --pw-stripe2: #f1f5f9;
+
+  /* chart grid */
+  --pw-grid:    #e2e8f0;
+  --pw-tick:    #94a3b8;
+}
+
+body {
+  background: var(--pw-base);
+  color: #e2e8f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  transition: background 0.2s, color 0.2s;
+}
+
+html.light body { color: #1e293b; }
+
+/* ── Light mode: text ────────────────────────────────────── */
+html.light .text-slate-300 { color: #334155; }
+html.light .text-slate-400 { color: #64748b; }
+html.light .text-slate-500 { color: #64748b; }
+html.light .text-slate-600 { color: #94a3b8; }
+
+/* hover variants — prevent near-invisible text on white */
+html.light .hover\:text-slate-300:hover { color: #0f172a; }
+html.light .hover\:text-slate-400:hover { color: #334155; }
+html.light .hover\:text-white:hover     { color: #0f172a; }
+
+/* ── Light mode: borders ─────────────────────────────────── */
+html.light .border-slate-700\/50 { border-color: #e2e8f0; }
+html.light .border-slate-700\/30 { border-color: #e2e8f0; }
+html.light .border-slate-700     { border-color: #cbd5e1; }
+html.light .border-slate-600     { border-color: #cbd5e1; }
+
+html.light .divide-slate-700\/30 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #e2e8f0;
+}
+
+/* ── Light mode: background utilities ────────────────────── */
+html.light .bg-slate-900\/20 { background-color: rgb(241 245 249 / 0.6); }
+html.light .bg-slate-700\/10 { background-color: rgb(226 232 240 / 0.4); }
+html.light .bg-slate-700\/20 { background-color: rgb(226 232 240 / 0.6); }
+html.light .bg-slate-700\/40 { background-color: rgb(203 213 225 / 0.7); }
+
+/* toner bar track — the solid bg-slate-700 div */
+html.light .bg-slate-700 { background-color: #e2e8f0; }
+
+/* ── Light mode: StatusBadge dark-tinted badge BGs ───────── */
+html.light .bg-emerald-900\/30 { background-color: rgb(209 250 229 / 0.6); }
+html.light .bg-red-900\/30     { background-color: rgb(254 226 226 / 0.6); }
+html.light .bg-amber-900\/20   { background-color: rgb(254 243 199 / 0.6); }
+html.light .bg-amber-900\/40   { background-color: rgb(254 243 199 / 0.8); }
+html.light .bg-blue-900\/20    { background-color: rgb(219 234 254 / 0.6); }
+html.light .bg-purple-900\/30  { background-color: rgb(237 233 254 / 0.6); }
+
+/* badge borders in light */
+html.light .border-emerald-700\/40 { border-color: rgb(16 185 129 / 0.4); }
+html.light .border-red-700\/40     { border-color: rgb(239 68 68 / 0.4); }
+html.light .border-amber-700\/30   { border-color: rgb(217 119 6 / 0.4); }
+html.light .border-amber-600\/40   { border-color: rgb(217 119 6 / 0.4); }
+html.light .border-blue-700\/30    { border-color: rgb(59 130 246 / 0.4); }
+
+/* ── Toast animation ─────────────────────────────────────── */
+@keyframes pw-toast-in {
+  from { transform: translateX(110%); opacity: 0; }
+  to   { transform: translateX(0);    opacity: 1; }
+}
+
+/* ── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--pw-card); }
+::-webkit-scrollbar-thumb { background: #374151; border-radius: 2px; }
+html.light ::-webkit-scrollbar-thumb { background: #cbd5e1; }
